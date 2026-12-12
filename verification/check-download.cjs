@@ -9,7 +9,7 @@ const second = '2222222222222222222';
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 (async () => {
-  const extension = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist'));
+  const extension = path.resolve(process.argv[2] || path.join(__dirname, '..', 'extension'));
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'douyin-download-check-'));
   const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium', headless: true, acceptDownloads: true,

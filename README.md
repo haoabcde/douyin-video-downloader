@@ -1,64 +1,81 @@
-# 网页视频下载补丁（抖音）
+# 抖音视频下载助手
 
-在电脑 Chrome 打开抖音视频，点击播放器左侧的下载按钮即可保存视频。按钮可以拖到顺手的位置，刷新后仍会记住。点击后会显示解析、下载或失败提示，遇到临时故障会自动重试一次。
+下载当前正在看的抖音视频。按钮可以拖动并记住位置，点击后立即显示解析、下载或失败提示，临时故障会自动重试一次。
 
-**安装前需要 Chrome、Python 3，以及本机已安装的[原版抖音视频下载助手](https://chromewebstore.google.com/detail/nkffbmomkmgaoogcenpadgmclfnjjfbk)。** 这个仓库是 `1.3.2` 的补丁源码。它会在本地读取原版文件，生成可以加载到 Chrome 的 `dist` 文件夹。
+仓库已包含运行需要的完整 JavaScript、样式和图标。下载项目后，直接把 `extension` 文件夹加载到 Chrome 即可。
 
 ## 安装
 
-### 1. 找到原版文件夹
+1. 在本页点击 **Code → Download ZIP**，解压下载的文件。
+2. 在 Chrome 地址栏输入 `chrome://extensions/`，开启右上角的「开发者模式」。
+3. 点击「加载未打包的扩展程序」，选择项目中的 **`extension` 文件夹**，然后刷新抖音视频页面。
 
-1. 在装有原版的 Chrome 中打开 `chrome://version/`，复制「个人资料路径」（Profile Path）。[Chrome 配置目录说明](https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md#current-location)
-2. 用访达或文件资源管理器打开该路径，进入 `Extensions` → `nkffbmomkmgaoogcenpadgmclfnjjfbk`，再打开里面的版本文件夹。测试时该文件夹叫 `1.1_0`，商店详情显示版本 `1.01`。以直接包含 `manifest.json` 的文件夹为准。
+看到视频左侧的下载按钮后即可使用。加载本地扩展的步骤见 [Chrome 官方说明](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world)。
 
-### 2. 生成补丁版
+请保留加载时选中的 `extension` 文件夹。曾安装过商店原版或旧补丁版的用户，启用这个版本后，把旧版停用，避免多个入口同时工作。
 
-在 GitHub 页面点 **Code → Download ZIP**，解压后在有 `build.py` 的目录打开终端。把命令里的示例路径替换成上一步找到的完整路径。
+## 怎么用
 
-macOS 或 Linux
+- **保存视频**，点击视频左侧的下载按钮。
+- **调整按钮位置**，按住按钮拖动，刷新后会恢复位置。
+- **下载其他视频**，切换视频后再点击，任务会绑定点击时的那条视频。
+- **查看下载结果**，留意页面的状态提示，也可以打开 `chrome://downloads/` 查看。
 
-```sh
-python3 build.py "/路径/到/1.1_0" dist
+通常文件保存在 **Chrome 下载目录 → `douyin_downloader`**。如果弹出「保存」窗口，需要确认保存，文件会放在该窗口里选定的位置。找不到文件时，在 Chrome 下载记录中点击文件夹图标定位。
+
+## 更新与常见问题
+
+- **更新项目**，解压新版后，在扩展管理页重新选择新的 `extension` 文件夹，再刷新抖音页面。如果直接更新原加载目录的文件，点击扩展卡片的重新加载按钮即可。
+- **没有下载按钮**，确认扩展已启用并允许访问抖音，刷新页面，等待普通视频播放器加载完成。直播页面不显示这个入口。
+- **点了以后提示失败**，根据提示检查网络或重新打开视频后再试。页面已经播放视频时，插件会优先复用播放器收到的同一条视频信息。
+- **停在「已开始下载」**，检查是否有等待确认的保存窗口，再到 `chrome://downloads/` 查看进度。
+
+## 源码与开发
+
+当前独立项目版本为 **1.4.0**。修改 `extension/` 中的文件后，重新加载扩展并刷新视频页，就能验证修改。
+
+```text
+extension/
+  manifest.json          扩展入口、站点与权限
+  content.js             页面识别、视频定位和按钮初始化
+  floating-button.js     拖动、位置记忆和单一下载入口
+  download-flow.js       点击反馈、任务绑定、超时与重试
+  fetcher.js             页面视频信息、缓存和解析请求
+  background.js          请求参数、画质选择和文件命名
+  download-worker.js     Chrome 下载任务、去重和完成反馈
+  content.css            按钮与状态提示样式
+  assets/                图标
+  licenses/              第三方许可文本
+verification/            独立浏览器中的验收脚本
+build.py                 从本仓库打包安装 ZIP
 ```
 
-Windows PowerShell
+### 打包
 
-```powershell
-py -3 .\build.py "C:\路径\到\1.1_0" dist
-```
-
-成功后，同一目录下会出现 `dist` 文件夹。
-
-### 3. 加载到 Chrome
-
-1. 打开 `chrome://extensions/`，开启右上角的「开发者模式」。
-2. 点击「加载未打包的扩展程序」，选择刚生成的 `dist` 文件夹。[Chrome 加载本地扩展说明](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world)
-3. 确认「网页视频下载补丁（抖音）」已启用，再停用商店原版并刷新抖音页面。这样页面上只会出现一个下载按钮。
-
-Chrome 会从 `dist` 读取扩展，请保留这个文件夹。想切回原版时，在扩展管理页停用补丁版，再启用商店原版。
-
-## 下载到哪里了？
-
-通常保存在 **Chrome 下载目录 → `douyin_downloader`**。如果弹出「保存」窗口，确认后才会完成，文件会放到你选的目录。
-
-找不到文件时，直接打开 `chrome://downloads/`，找到视频并点击旁边的文件夹图标。
-
-## 常见问题
-
-- **找不到原版文件夹，或构建提示版本不匹配。** 先确认你打开的是安装了原版的 Chrome 个人资料。构建脚本通过文件内容确认版本，改文件夹名称不会解决校验失败。
-- **构建提示 `dist` 已存在。** 把命令末尾的 `dist` 换成新目录名，例如 `dist-new`，再在 Chrome 选择新目录。
-- **页面上没有按钮。** 确认补丁版在 Chrome 里已启用，然后刷新抖音视频页。普通视频播放器加载出来后，按钮才会出现。
-- **提示解析或下载失败。** 看页面提示卡在哪一步，检查网络或重新打开视频后再试。文件已交给 Chrome 时，可以到 `chrome://downloads/` 查看进度。
-
-## 验证与来源
-
-已在真实 Chrome 保存过一条公开抖音视频。仓库里的浏览器测试覆盖拖动、位置记忆、连点去重、切换视频、失败重试和下载完成提示。
+安装和运行直接使用 `extension/`。需要分发 ZIP 文件时，使用 Python 3.9 或以上版本运行下面的命令。
 
 ```sh
-npm install --no-save playwright
+python3 build.py
+```
+
+Windows 可以使用 `py -3 build.py`。生成的文件为 `dist/douyin-video-downloader-1.4.0.zip`，解压后直接加载含有 `manifest.json` 的文件夹。打包只读取本仓库文件。
+
+### 验证
+
+开发测试需要 Node.js 20 或以上版本及 npm。第一次运行先安装测试依赖及 Chromium。
+
+```sh
+npm ci
 npx playwright install chromium
-node verification/check-extension.cjs dist
-node verification/check-download.cjs dist
+npm test
 ```
 
-仓库包含补丁源码、构建脚本和自制图标。构建会保留原版文件随附的许可声明。此项目与抖音及原扩展发布者无隶属关系。
+测试覆盖扩展加载、拖动与位置记忆、连点去重、切换视频、解析失败、请求重试、页面数据复用和 Chrome 下载完成事件。自动化使用模拟抖音响应；在线抖音接口变化仍需在实际页面确认。
+
+## 代码来源
+
+原版「抖音视频下载助手」1.01 的安装包 JavaScript 已迁入 `extension/content.js` 和 `extension/background.js`，并接入这个项目的拖动、状态反馈和下载修复。迁入的打包代码已展开格式，方便查看与继续维护。
+
+可取得的是扩展安装包里的 JavaScript，原作者打包前的工程及 Source Map 尚未取得。来源、原始文件校验和与第三方声明见 [NOTICE.md](NOTICE.md)。项目保留了上游随附许可声明；上游应用整体的再发布许可尚未查明。
+
+旧补丁版的历史保存在 Git 标签 `patch-v1.3.2`。此项目与抖音及原扩展发布者无隶属关系。

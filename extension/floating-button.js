@@ -1,7 +1,7 @@
 /* Draggable entry point for downloading the current video. */
 (() => {
-  const ID = 'douyin-addon-floating-download';
-  const KEY = 'floatingDownloadPositionV1';
+  const ID = "douyin-addon-floating-download";
+  const KEY = "floatingDownloadPositionV1";
   const MARGIN = 12;
   const SIZE = 48;
   const DRAG_THRESHOLD = 6;
@@ -10,21 +10,21 @@
     globalThis.__douyinFloatingButton?.dispose();
     document.getElementById(ID)?.remove();
 
-    const button = document.createElement('button');
+    const button = document.createElement("button");
     button.id = ID;
-    button.className = 'douyin-addon-download-button';
-    button.type = 'button';
+    button.className = "douyin-addon-download-button";
+    button.type = "button";
     button.hidden = true;
-    button.title = '下载当前视频 · 按住拖动可调整位置';
-    button.setAttribute('aria-label', '下载当前视频');
-    const icon = document.createElement('img');
+    button.title = "下载当前视频 · 按住拖动可调整位置";
+    button.setAttribute("aria-label", "下载当前视频");
+    const icon = document.createElement("img");
     icon.src = options.icon;
-    icon.alt = '';
+    icon.alt = "";
     icon.draggable = false;
     button.append(icon);
 
     let activeVideo = null;
-    let activeSignature = '';
+    let activeSignature = "";
     let savedPosition = null;
     let drag = null;
     let suppressClickUntil = 0;
@@ -67,15 +67,28 @@
       } else if (activeVideo) {
         const rect = activeVideo.getBoundingClientRect();
         // Left of the video, below its midpoint: clear of the right-hand controls.
-        place(Math.max(area.minX, rect.left + 24), rect.top + rect.height * 0.6);
+        place(
+          Math.max(area.minX, rect.left + 24),
+          rect.top + rect.height * 0.6,
+        );
       }
     }
 
     function savePosition() {
       const area = bounds();
       savedPosition = {
-        x: clamp((parseFloat(button.style.left) - area.minX) / (area.maxX - area.minX || 1), 0, 1),
-        y: clamp((parseFloat(button.style.top) - area.minY) / (area.maxY - area.minY || 1), 0, 1),
+        x: clamp(
+          (parseFloat(button.style.left) - area.minX) /
+            (area.maxX - area.minX || 1),
+          0,
+          1,
+        ),
+        y: clamp(
+          (parseFloat(button.style.top) - area.minY) /
+            (area.maxY - area.minY || 1),
+          0,
+          1,
+        ),
       };
       positionRevision++;
       options.storage.set({ [KEY]: savedPosition }).catch(() => {});
@@ -84,13 +97,19 @@
     function pickVideo() {
       let best = null;
       let bestScore = 0;
-      for (const video of document.querySelectorAll('#root video')) {
+      for (const video of document.querySelectorAll("#root video")) {
         if (!options.isSupported(video)) continue;
         const style = getComputedStyle(video);
-        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        if (style.display === "none" || style.visibility === "hidden") continue;
         const rect = video.getBoundingClientRect();
-        const width = Math.max(0, Math.min(rect.right, innerWidth) - Math.max(rect.left, 0));
-        const height = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0));
+        const width = Math.max(
+          0,
+          Math.min(rect.right, innerWidth) - Math.max(rect.left, 0),
+        );
+        const height = Math.max(
+          0,
+          Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0),
+        );
         const score = width * height * (video.paused ? 1 : 1.25);
         if (width >= SIZE && height >= SIZE && score > bestScore) {
           best = video;
@@ -105,16 +124,21 @@
       const fullscreen = document.fullscreenElement;
       const parent = fullscreen || document.documentElement;
       // Native video fullscreen cannot display HTML overlay controls.
-      if (parent.tagName !== 'VIDEO' && button.parentNode !== parent) parent.append(button);
-      for (const duplicate of document.querySelectorAll('.douyin-addon-download-button')) {
+      if (parent.tagName !== "VIDEO" && button.parentNode !== parent)
+        parent.append(button);
+      for (const duplicate of document.querySelectorAll(
+        ".douyin-addon-download-button",
+      )) {
         if (duplicate !== button) duplicate.remove();
       }
       const nextVideo = pickVideo();
       if (drag && activeVideo !== nextVideo) finishDrag();
       const changed = nextVideo !== activeVideo;
       activeVideo = nextVideo;
-      button.hidden = !activeVideo || parent.tagName === 'VIDEO';
-      const signature = activeVideo ? `${location.href}|${activeVideo.currentSrc}` : '';
+      button.hidden = !activeVideo || parent.tagName === "VIDEO";
+      const signature = activeVideo
+        ? `${location.href}|${activeVideo.currentSrc}`
+        : "";
       if (activeVideo && (changed || signature !== activeSignature)) {
         options.prefetch(activeVideo).catch(() => {});
       }
@@ -123,18 +147,20 @@
     }
 
     function scheduleSync() {
-      if (!frame) frame = requestAnimationFrame(() => {
-        frame = 0;
-        sync();
-      });
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          sync();
+        });
     }
 
     function finishDrag() {
       if (!drag) return;
       const { pointerId, moved } = drag;
       drag = null;
-      button.classList.remove('is-dragging');
-      if (button.hasPointerCapture(pointerId)) button.releasePointerCapture(pointerId);
+      button.classList.remove("is-dragging");
+      if (button.hasPointerCapture(pointerId))
+        button.releasePointerCapture(pointerId);
       if (moved) {
         suppressClickUntil = performance.now() + 400;
         savePosition();
@@ -147,8 +173,10 @@
       suppressClickUntil = 0;
       drag = {
         pointerId: event.pointerId,
-        x: event.clientX, y: event.clientY,
-        left: rect.left, top: rect.top,
+        x: event.clientX,
+        y: event.clientY,
+        left: rect.left,
+        top: rect.top,
         moved: false,
       };
       button.setPointerCapture(event.pointerId);
@@ -161,7 +189,7 @@
       const dy = event.clientY - drag.y;
       if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       drag.moved = true;
-      button.classList.add('is-dragging');
+      button.classList.add("is-dragging");
       place(drag.left + dx, drag.top + dy);
       event.preventDefault();
       event.stopPropagation();
@@ -180,36 +208,48 @@
       options.download(pickVideo());
     }
 
-    button.addEventListener('pointerdown', onPointerDown);
-    button.addEventListener('pointermove', onPointerMove);
-    button.addEventListener('pointerup', onPointerUp);
-    button.addEventListener('pointercancel', onPointerUp);
-    button.addEventListener('lostpointercapture', finishDrag);
-    button.addEventListener('click', onClick, true);
-    window.addEventListener('resize', scheduleSync);
-    window.addEventListener('scroll', scheduleSync, true);
-    window.visualViewport?.addEventListener('resize', scheduleSync);
-    window.visualViewport?.addEventListener('scroll', scheduleSync);
-    document.addEventListener('fullscreenchange', scheduleSync);
+    button.addEventListener("pointerdown", onPointerDown);
+    button.addEventListener("pointermove", onPointerMove);
+    button.addEventListener("pointerup", onPointerUp);
+    button.addEventListener("pointercancel", onPointerUp);
+    button.addEventListener("lostpointercapture", finishDrag);
+    button.addEventListener("click", onClick, true);
+    window.addEventListener("resize", scheduleSync);
+    window.addEventListener("scroll", scheduleSync, true);
+    window.visualViewport?.addEventListener("resize", scheduleSync);
+    window.visualViewport?.addEventListener("scroll", scheduleSync);
+    document.addEventListener("fullscreenchange", scheduleSync);
 
-    options.storage.get(KEY).then((data) => {
-      const position = data[KEY];
-      if (!disposed && !positionRevision && !drag && position &&
-          Number.isFinite(position.x) && Number.isFinite(position.y)) {
-        savedPosition = { x: clamp(position.x, 0, 1), y: clamp(position.y, 0, 1) };
-        restorePosition();
-      }
-    }).catch(() => {});
+    options.storage
+      .get(KEY)
+      .then((data) => {
+        const position = data[KEY];
+        if (
+          !disposed &&
+          !positionRevision &&
+          !drag &&
+          position &&
+          Number.isFinite(position.x) &&
+          Number.isFinite(position.y)
+        ) {
+          savedPosition = {
+            x: clamp(position.x, 0, 1),
+            y: clamp(position.y, 0, 1),
+          };
+          restorePosition();
+        }
+      })
+      .catch(() => {});
 
     globalThis.__douyinFloatingButton = {
       dispose() {
         disposed = true;
         cancelAnimationFrame(frame);
-        window.removeEventListener('resize', scheduleSync);
-        window.removeEventListener('scroll', scheduleSync, true);
-        window.visualViewport?.removeEventListener('resize', scheduleSync);
-        window.visualViewport?.removeEventListener('scroll', scheduleSync);
-        document.removeEventListener('fullscreenchange', scheduleSync);
+        window.removeEventListener("resize", scheduleSync);
+        window.removeEventListener("scroll", scheduleSync, true);
+        window.visualViewport?.removeEventListener("resize", scheduleSync);
+        window.visualViewport?.removeEventListener("scroll", scheduleSync);
+        document.removeEventListener("fullscreenchange", scheduleSync);
         button.remove();
       },
     };

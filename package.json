@@ -1,0 +1,15 @@
+{
+  "name": "douyin-video-downloader",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Standalone Chrome extension for downloading the current Douyin video",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node verification/check-extension.cjs && node verification/check-download.cjs",
+    "format:check": "prettier --check extension/**/*.js"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0",
+    "prettier": "3.10.2"
+  }
+}

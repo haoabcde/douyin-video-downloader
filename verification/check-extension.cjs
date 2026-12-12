@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 (async () => {
-  const extensionPath = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist'));
+  const extensionPath = path.resolve(process.argv[2] || path.join(__dirname, '..', 'extension'));
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'douyin-extension-check-'));
   const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
