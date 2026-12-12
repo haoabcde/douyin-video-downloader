@@ -2,6 +2,7 @@
   "name": "douyin-video-downloader",
   "version": "1.4.0",
   "private": true,
+  "license": "MIT",
   "description": "Standalone Chrome extension for downloading the current Douyin video",
   "scripts": {
     "build": "python3 build.py",

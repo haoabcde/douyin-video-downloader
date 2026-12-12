@@ -28,15 +28,17 @@ def package(output):
         raise ValueError('Choose an output directory outside extension/.')
     output.mkdir(parents=True, exist_ok=True)
     destination = output / f'douyin-video-downloader-{manifest["version"]}.zip'
-    files = sorted(file for file in SOURCE.rglob('*') if file.is_file() and file.name != '.DS_Store')
+    files = [(file, file.relative_to(SOURCE).as_posix()) for file in sorted(SOURCE.rglob('*'))
+             if file.is_file() and file.name != '.DS_Store']
+    files.extend((ROOT / name, name) for name in ('LICENSE', 'NOTICE.md'))
     with tempfile.NamedTemporaryFile(dir=output, suffix='.zip', delete=False) as temporary:
         temporary_name = Path(temporary.name)
     try:
         with ZipFile(temporary_name, 'w', compression=ZIP_DEFLATED) as archive:
-            for file in files:
+            for file, filename in files:
                 if file.is_symlink():
                     raise ValueError(f'Unexpected symlink: {file}')
-                entry = ZipInfo(file.relative_to(SOURCE).as_posix())
+                entry = ZipInfo(filename)
                 entry.compress_type = ZIP_DEFLATED
                 entry.external_attr = 0o100644 << 16
                 archive.writestr(entry, file.read_bytes())
