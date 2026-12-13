@@ -1003,54 +1003,9 @@
         if (o.length > 0 && /\d+/.test(o[o.length - 1])) return o[o.length - 1];
       }
     }
-    var g,
-      l =
-        (((g = l || {}).DOWNLOAD_VIDEO = "DownloadVideo"),
-        (g.CACHE_VIDEO = "CacheVideo"),
-        (g.SAVE_OPTION = "SaveOption"),
-        (g.DOWNLOAD_STATUS = "DownloadStatus"),
-        (g.REQUEST_VIDEO_DETAIL_URL = "RequestVideoDetailUrl"),
-        (g.REQUEST_VIDEO_DETAIL = "RequestVideoDetail"),
-        (g.RESPONSE_VIDEO_DETAIL = "ResponseVideoDetail"),
-        (g.REQUEST_PREFETCH_VIDEO_DETAIL = "RequestPrefetchVideoDetail"),
-        (g.RESPONSE_PREFETCH_VIDEO_DETAIL = "ResponsePrefetchVideoDetail"),
-        (g.RETRY_DOWNLOAD = "RetryDownload"),
-        g);
     function m(e, r) {
       for (var t = e; t && !t.matches(r);) t = t.parentElement;
       return t;
-    }
-    function c(e) {
-      return u.apply(this, arguments);
-    }
-    function u() {
-      return (
-        (u = s(
-          r().mark(function e(t) {
-            var n;
-            return r().wrap(function (e) {
-              for (;;)
-                switch ((e.prev = e.next)) {
-                  case 0:
-                    return ((e.next = 2), a.runtime.sendMessage(t));
-                  case 2:
-                    if (!(n = e.sent)) {
-                      e.next = 5;
-                      break;
-                    }
-                    return e.abrupt(
-                      "return",
-                      "true" === n || ("false" !== n && n),
-                    );
-                  case 5:
-                  case "end":
-                    return e.stop();
-                }
-            }, e);
-          }),
-        )),
-        u.apply(this, arguments)
-      );
     }
     function A() {
       try {
@@ -1074,8 +1029,6 @@
       } catch (e) {}
       return "unknown";
     }
-    const getDetailUrl = (videoId) =>
-      c({ type: l.REQUEST_VIDEO_DETAIL_URL, data: { vid: videoId } });
     function currentVideoId(video) {
       const tagged = video.closest("[data-e2e-vid]")?.dataset.e2eVid;
       const modal = new URLSearchParams(location.search).get("modal_id");
@@ -1085,22 +1038,11 @@
     }
     const download = globalThis.createDouyinDownload({
       getVideoId: currentVideoId,
-      getDetailUrl,
     });
     const sync = globalThis.__douyinCreateFloatingButton({
       icon: i,
       storage: a.storage.local,
       download,
-      async prefetch(video) {
-        const id = currentVideoId(video);
-        if (!id) return;
-        const url = await getDetailUrl(id);
-        if (url)
-          window.postMessage(
-            { type: l.REQUEST_PREFETCH_VIDEO_DETAIL, data: { url } },
-            location.origin,
-          );
-      },
       isSupported(video) {
         const parent = video.parentElement;
         if (!parent || m(parent, "[data-e2e='feed-live']")) return false;

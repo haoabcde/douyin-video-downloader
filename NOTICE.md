@@ -14,7 +14,7 @@ MIT 授权仅适用于本项目有权授权的部分，不覆盖下列上游应�
 - 商店版本为 1.01，本地 Chrome 显示为 1.1，安装目录为 `1.1_0`。
 - [原版商店页面](https://chromewebstore.google.com/detail/nkffbmomkmgaoogcenpadgmclfnjjfbk)。
 - `extension/content.js` 包含原包页面识别与运行时支持代码，并接入本项目的页面入口。
-- `extension/background.js` 包含原包参数采集、画质选择、命名与运行时支持代码，并接入本项目的下载任务处理。
+- `extension/background.js` 包含原包画质选择、命名与运行时支持代码，并接入本项目的下载任务处理。1.4.1 移除了原包的后台开页和请求参数采集。
 - 复制来源为此前本机安装包的备份。源文件是打包后的 JavaScript，安装包没有 Source Map。格式化只用于提高可读性。
 
 原始输入文件的 SHA-256 如下，供核对迁移来源。

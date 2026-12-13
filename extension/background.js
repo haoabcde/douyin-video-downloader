@@ -1329,63 +1329,6 @@ importScripts("download-worker.js");
         _.apply(this, arguments)
       );
     }
-    var E,
-      k =
-        (((E = k || {}).DOWNLOAD_VIDEO = "DownloadVideo"),
-        (E.CACHE_VIDEO = "CacheVideo"),
-        (E.SAVE_OPTION = "SaveOption"),
-        (E.DOWNLOAD_STATUS = "DownloadStatus"),
-        (E.REQUEST_VIDEO_DETAIL_URL = "RequestVideoDetailUrl"),
-        (E.REQUEST_VIDEO_DETAIL = "RequestVideoDetail"),
-        (E.RESPONSE_VIDEO_DETAIL = "ResponseVideoDetail"),
-        (E.REQUEST_PREFETCH_VIDEO_DETAIL = "RequestPrefetchVideoDetail"),
-        (E.RESPONSE_PREFETCH_VIDEO_DETAIL = "ResponsePrefetchVideoDetail"),
-        (E.RETRY_DOWNLOAD = "RetryDownload"),
-        E),
-      D = "https://www.douyin.com/aweme/v1/web/aweme/detail/",
-      S = new Map(),
-      T = new Set(["aweme_id", "msToken", "a_bogus", "verifyFp", "fp"]);
-    function L(e) {
-      g.tabs
-        .create({ active: !1, url: "https://www.douyin.com/video/".concat(e) })
-        .then(function (e) {
-          var r = !1;
-          g.webRequest.onBeforeSendHeaders.addListener(
-            function (t) {
-              var s;
-              r ||
-                ((r = !1),
-                (null == (s = t.initiator) || !s.startsWith("chrome")) &&
-                  0 === S.size &&
-                  (function (e, r) {
-                    var t = new URL(r.url);
-                    if (!(t.searchParams.size < 20)) {
-                      var s,
-                        i = new Map(),
-                        o = a(t.searchParams.entries());
-                      try {
-                        for (o.s(); !(s = o.n()).done;) {
-                          var c = n(s.value, 2),
-                            l = c[0],
-                            m = c[1];
-                          T.has(l) || i.set(l, m);
-                        }
-                      } catch (e) {
-                        o.e(e);
-                      } finally {
-                        o.f();
-                      }
-                      ((S = i), g.tabs.remove(e.id).catch(function (e) {}));
-                    }
-                  })(e, t));
-            },
-            { urls: [D + "*"] },
-            ["requestHeaders", "extraHeaders"],
-          );
-        })
-        .catch(function (e) {});
-    }
-    var O = new Map();
     var P,
       C = {
         videoFileName: {
@@ -1446,7 +1389,7 @@ importScripts("download-worker.js");
     }
     function N() {
       g.runtime.onMessage.addListener(function (e) {
-        e.type === k.SAVE_OPTION &&
+        e.type === "SaveOption" &&
           (function (e) {
             ((P = e),
               g.storage.local
@@ -1509,6 +1452,7 @@ importScripts("download-worker.js");
           var r = s.value;
           if ("Creator" === r) {
             var t = e.author.nickname;
+            if (!t) return;
             (P.videoFileName.creatorWithAt && (t = "@" + t), i.push(t.trim()));
           }
           if ("Description" === r) {
@@ -1522,11 +1466,15 @@ importScripts("download-worker.js");
                   return "#" + e.hashtag_name;
                 })
                 .forEach(function (e) {
-                  return (n = n.replace(new RegExp(e, "i"), ""));
+                  return (n = n.replace(
+                    new RegExp(e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
+                    "",
+                  ));
                 }),
               i.push(n.trim()));
           }
           if ("Resolution" === r) {
+            if (!e.video.bit_rate[0].gear_name) return;
             var a = e.video.bit_rate[0].gear_name + "P";
             i.push(a);
           }
@@ -1584,37 +1532,6 @@ importScripts("download-worker.js");
       },
       start: V,
     });
-    ((function () {
-      var e = !0;
-      g.runtime.onMessage.addListener(function (r, t, s) {
-        if (r.type === k.REQUEST_VIDEO_DETAIL_URL) {
-          var i = new URL(D);
-          if ((i.searchParams.set("aweme_id", r.data.vid), 0 === S.size))
-            return e
-              ? ((e = !1), L(r.data.vid), void s(i.toString()))
-              : void s(i.toString());
-          var o,
-            c = a(S.entries());
-          try {
-            for (c.s(); !(o = c.n()).done;) {
-              var g = n(o.value, 2),
-                l = g[0],
-                m = g[1];
-              "screen_width" === l
-                ? i.searchParams.set("screen_width", "3840")
-                : "screen_height" === l
-                  ? i.searchParams.set("screen_height", "2160")
-                  : i.searchParams.set(l, m);
-            }
-          } catch (e) {
-            c.e(e);
-          } finally {
-            c.f();
-          }
-          s(i.toString());
-        }
-      });
-    })(),
-      N());
+    N();
   })();
 })();

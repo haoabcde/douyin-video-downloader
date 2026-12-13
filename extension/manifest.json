@@ -42,10 +42,9 @@
   "name": "抖音视频下载助手",
   "permissions": [
     "downloads",
-    "webRequest",
     "storage"
   ],
-  "version": "1.4.0",
+  "version": "1.4.1",
   "web_accessible_resources": [
     {
       "matches": [
@@ -56,6 +55,6 @@
       ]
     }
   ],
-  "version_name": "1.4.0",
+  "version_name": "1.4.1",
   "minimum_chrome_version": "111"
 }

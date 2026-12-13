@@ -24,7 +24,6 @@
     button.append(icon);
 
     let activeVideo = null;
-    let activeSignature = "";
     let savedPosition = null;
     let drag = null;
     let suppressClickUntil = 0;
@@ -133,16 +132,8 @@
       }
       const nextVideo = pickVideo();
       if (drag && activeVideo !== nextVideo) finishDrag();
-      const changed = nextVideo !== activeVideo;
       activeVideo = nextVideo;
       button.hidden = !activeVideo || parent.tagName === "VIDEO";
-      const signature = activeVideo
-        ? `${location.href}|${activeVideo.currentSrc}`
-        : "";
-      if (activeVideo && (changed || signature !== activeSignature)) {
-        options.prefetch(activeVideo).catch(() => {});
-      }
-      activeSignature = signature;
       restorePosition();
     }
 

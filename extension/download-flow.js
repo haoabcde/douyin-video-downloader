@@ -1,13 +1,14 @@
 (() => {
   const messages = {
     missingVideo: "未识别到当前视频，等视频加载后再试。",
-    pageUnavailable: "下载助手未连上当前页面，请刷新后再试。",
     timeout: "解析超时，请稍后重试。",
     network: "网络请求失败，请检查连接后重试。",
     unavailable: "抖音未返回可下载的视频信息。",
     expired: "视频下载链接已失效，请重新点击下载。",
     incomplete: "视频信息不完整，暂时无法下载。",
-    refused: "抖音拒绝了视频信息请求。",
+    login: "请先在抖音网页登录，再打开这条视频。",
+    refused: "抖音未提供这条视频的下载信息，请刷新页面并播放后再试。",
+    limited: "请求过于频繁，请稍后再试。",
     mediaRefused: "视频服务器拒绝了文件下载。",
     browser: "Chrome 未能启动下载，请查看下载记录后再试。",
     ambiguous: "未收到 Chrome 的下载状态，请先查看下载记录。",
@@ -29,7 +30,7 @@
     ]).finally(() => clearTimeout(timer));
   }
 
-  globalThis.createDouyinDownload = ({ getVideoId, getDetailUrl }) => {
+  globalThis.createDouyinDownload = ({ getVideoId }) => {
     const jobs = new Map();
     const replies = new Map();
     const region = document.createElement("div");
@@ -57,7 +58,7 @@
       replies.get(event.data.requestId)?.(event.data);
     });
 
-    function requestDetail(job, url, fresh) {
+    function requestDetail(job) {
       const requestId = crypto.randomUUID();
       return withTimeout(
         new Promise((resolve, reject) => {
@@ -74,8 +75,7 @@
             {
               type: "DouyinGetDetail",
               requestId,
-              url,
-              fresh,
+              videoId: job.videoId,
               observedAfter: job.observedAfter,
             },
             location.origin,
@@ -96,14 +96,7 @@
       const attemptId = job.attemptId;
       show(job, job.retried ? "正在重新解析视频…" : "正在解析视频…");
       try {
-        let url;
-        try {
-          url = await withTimeout(getDetailUrl(job.videoId), 3500, "timeout");
-        } catch (error) {
-          throw error.code ? error : failed("pageUnavailable");
-        }
-        if (!url) throw failed("pageUnavailable");
-        const { detail, source } = await requestDetail(job, url, job.retried);
+        const { detail, source } = await requestDetail(job);
         const result = await withTimeout(
           chrome.runtime.sendMessage({
             type: "DouyinStartDownload",
